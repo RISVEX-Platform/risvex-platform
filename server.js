@@ -35,7 +35,7 @@ app.use('/api',rateLimit({windowMs:60000,limit:1200,standardHeaders:'draft-8',le
 app.post('/api/integrations/github/webhook',express.raw({type:'application/json',limit:'1mb'}),githubWebhook);
 const normalJSON=express.json({limit:'32kb',strict:true}),reportJSON=express.json({limit:'1mb',strict:true});
 app.use((req,res,next)=>(req.path==='/api/account/findings/import'?reportJSON:normalJSON)(req,res,next));
-app.get('/api/health',(_req,res)=>res.status(ready?200:503).json({status:ready?'ok':'starting',version:'0.13.6',emailConfigured:mailReady()}));
+app.get('/api/health',(_req,res)=>res.status(ready?200:503).json({status:ready?'ok':'starting',version:'0.14.0',emailConfigured:mailReady()}));
 app.use('/api',(_req,res,next)=>ready?next():res.status(503).json({error:'The account service is starting. Please try again shortly.'}));
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 const cookie=(res,sid)=>res.cookie(cookieName,sid,{httpOnly:true,secure,sameSite:'strict',path:'/',maxAge:8*3600000});
@@ -175,6 +175,11 @@ for(const page of ['login','signup','forgot-password','reset-password','verify-e
 for(const page of ['platform','features','solutions','how-it-works','roadmap','research','security','documentation'])app.get(['/'+page,'/'+page+'/'],(_req,res)=>res.redirect(302,page==='platform'?'/product/':'/company/'));
 app.get(['/app-shell.html','/platform-preview/index.html'],(_req,res)=>res.redirect(302,'https://app.risvex.io/'));
 app.get(['/admin','/admin/'],async(req,res)=>{res.set('Cache-Control','no-store');res.set('X-Robots-Tag','noindex');const sid=sidFrom(req);const [session]=sid?await query('SELECT user_id FROM sessions WHERE id=? AND expires_at>UTC_TIMESTAMP() AND last_seen>DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 MINUTE)',[digest(sid)]):[];if(!session)return res.redirect(302,accountOrigin+'/login/');if(!await isAdmin(session.user_id))return res.status(403).send('Administrator access required.');res.sendFile(path.join(root,'views/admin.html'));});
+app.get('/github/setup/', (_req, res) => {
+  res.set({'Cache-Control':'no-store','X-Robots-Tag':'noindex','Referrer-Policy':'no-referrer',
+    'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action https://github.com"});
+  res.sendFile(path.join(root, 'views/github-setup.html'));
+});
 app.get('/github/callback/', (_req, res) => {
   res.set({'Cache-Control':'no-store','X-Robots-Tag':'noindex','Referrer-Policy':'no-referrer',
     'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"});

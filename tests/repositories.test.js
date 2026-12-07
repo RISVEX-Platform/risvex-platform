@@ -53,6 +53,12 @@ test('member repository access, OAuth replay, isolation, refresh and disconnect 
   const calls = [];
   const privateData = { name:'team/private', url:'https://github.com/team/private', visibility:'private', branch:'main', archived:false };
   const provider = {
+    async checkRequest(path, access, body) {
+      assert.ok(access);
+      if (body) { calls.push('published'); return {id:7122}; }
+      if (path.includes('?')) return {total_count:0,check_runs:[]};
+      return {id:101,full_name:'team/private',permissions:{push:true}};
+    },
     async exchange(_config, _code, verifier) {
       assert.ok(verifier.length >= 43); exchanges++;
       if (pendingExchange) await pendingExchange;
@@ -115,6 +121,16 @@ test('member repository access, OAuth replay, isolation, refresh and disconnect 
     const checked=await post('/repositories',{url:privateData.url,access:'member'});
     assert.equal(checked.status,200,JSON.stringify(checked.data));
     const id=checked.data.id;
+    const evidence = randomUUID(),commit='a'.repeat(40);
+    await query('INSERT INTO release_checks(id,user_id,repository_url,commit_sha,decision,snapshot,digest) VALUES(?,?,?,?,?,?,?)',
+      [evidence,owners[0],privateData.url,commit,'review','{}','b'.repeat(64)]);
+    const publish = '/release-checks/'+evidence+'/publish';
+    currentOwner = 1;
+    assert.notEqual((await post(publish)).status,200);
+    currentOwner = 0;
+    assert.equal((await post(publish)).data.url,'https://github.com/team/private/runs/7122');
+    assert.equal((await post(publish)).status,200);
+    assert.equal(calls.filter(item=>item==='published').length,1);
     privateData.name='team/renamed';privateData.url='https://github.com/team/renamed';
     assert.equal((await post('/repositories/'+id+'/refresh',{access:'member'})).data.id,id);
     nowId='202';
@@ -140,6 +156,7 @@ test('member repository access, OAuth replay, isolation, refresh and disconnect 
     assert.equal((await call('/installations')).status,409);
   } finally {
     for(const id of owners) {
+      await query('DELETE FROM release_checks WHERE user_id=?',[id]);
       await query('DELETE FROM repositories WHERE user_id=?',[id]);
       await query('DELETE FROM sessions WHERE user_id=?',[id]);
       await query('DELETE FROM audit_events WHERE user_id=?',[id]);
