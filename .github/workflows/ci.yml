@@ -26,7 +26,7 @@ jobs:
           --health-cmd="mysqladmin ping -h 127.0.0.1"
           --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Scan checked-out source for secrets
@@ -38,16 +38,22 @@ jobs:
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum --check
           tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" dir --no-banner --redact .
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
+          package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npm audit --omit=dev --audit-level=moderate
+      - name: Read the CI database public key from its service container
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: docker exec "$MYSQL_CONTAINER" cat /var/lib/mysql/public_key.pem > "$RUNNER_TEMP/mysql-public.pem"
       - name: Build and run tests against the disposable database
         run: npm run build
         env:
           NODE_ENV: test
           DB_HOST: 127.0.0.1
+          DB_SERVER_PUBLIC_KEY_FILE: ${{ runner.temp }}/mysql-public.pem
           DB_PORT: ${{ job.services.mysql.ports[3306] }}
           DB_NAME: risvex_ci
           DB_USER: risvex_ci
