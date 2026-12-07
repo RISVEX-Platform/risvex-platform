@@ -1,0 +1,9 @@
+Reset your password
+
+Choose a new password using the secure link below. Completing the change signs out your existing sessions.
+
+https://user.risvex.io/login/
+
+Valid for 30 minutes.
+Never share this link or your password.
+Support: support@risvex.io

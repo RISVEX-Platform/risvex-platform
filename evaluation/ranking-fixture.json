@@ -1,0 +1,118 @@
+{
+  "kind": "fixture",
+  "prs": [
+    {
+      "id": "context-helps",
+      "findings": [
+        {
+          "id": "A",
+          "severity": "Critical",
+          "grade": 1,
+          "status": "Open",
+          "context": {
+            "changed": "no",
+            "reachable": "no",
+            "kev": "no",
+            "epss": 0
+          }
+        },
+        {
+          "id": "B",
+          "severity": "High",
+          "grade": 3,
+          "status": "Open",
+          "context": {
+            "changed": "yes",
+            "reachable": "yes",
+            "kev": "yes",
+            "epss": 0.8
+          }
+        },
+        {
+          "id": "C",
+          "severity": "Medium",
+          "grade": 0,
+          "status": "Open",
+          "context": {
+            "changed": "no",
+            "reachable": "no",
+            "kev": "no",
+            "epss": 0
+          }
+        },
+        {
+          "id": "D",
+          "severity": "Low",
+          "grade": 0,
+          "status": "Open",
+          "context": {}
+        }
+      ]
+    },
+    {
+      "id": "context-hurts",
+      "findings": [
+        {
+          "id": "A",
+          "severity": "Critical",
+          "grade": 3,
+          "status": "Open",
+          "context": {
+            "changed": "no",
+            "reachable": "no",
+            "kev": "no",
+            "epss": 0
+          }
+        },
+        {
+          "id": "B",
+          "severity": "Medium",
+          "grade": 0,
+          "status": "Open",
+          "context": {}
+        },
+        {
+          "id": "C",
+          "severity": "Low",
+          "grade": 1,
+          "status": "Open",
+          "context": {
+            "changed": "yes",
+            "reachable": "yes",
+            "kev": "yes",
+            "epss": 0.8
+          }
+        },
+        {
+          "id": "D",
+          "severity": "Info",
+          "grade": 0,
+          "status": "Open",
+          "context": {
+            "changed": "no",
+            "reachable": "no",
+            "kev": "no",
+            "epss": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-priority",
+      "findings": [
+        {
+          "id": "A",
+          "severity": "Low",
+          "grade": 0,
+          "status": "Open",
+          "context": {
+            "changed": "no",
+            "reachable": "no",
+            "kev": "no",
+            "epss": 0
+          }
+        }
+      ]
+    }
+  ]
+}

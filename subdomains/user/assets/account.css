@@ -1,0 +1,12 @@
+@import url('/assets/professional.css');
+.registration-success {
+  width: min(26rem, calc(100% - 2rem));
+  padding: clamp(1.25rem, 5vw, 2rem);
+  color: #edf4fc;
+  background: #152130;
+  border: 1px solid #3a4d62;
+  border-radius: 1rem;
+}
+.registration-success::backdrop { background: rgb(2 8 18 / 76%); }
+.registration-success h2 { margin: 1rem 0 .5rem; font-size: 1.5rem; color: inherit; }
+.registration-success p { margin: 0 0 1.25rem; color: #c7d4e3; }

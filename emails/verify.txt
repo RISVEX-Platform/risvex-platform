@@ -1,0 +1,9 @@
+Verify your email
+
+Confirm your email address to activate your RISVEX account.
+
+https://user.risvex.io/login/
+
+Valid for 60 minutes.
+Never share this link or your password.
+Support: support@risvex.io

@@ -1,0 +1,3 @@
+# Risk priorities
+Open Security → Change-aware prioritization (/risk/). Context is owner-supplied and scoped to one finding and commit. Unknowns produce a score range. Severity contributes up to 50; changed code, reachability and KEV up to 15 each; EPSS times 5. Risk order sorts by upper bound, lower bound, severity then ID. Severity comparison is available. Dismissed findings sort last but are not verified fixed.
+Evidence notes are required for known inputs. Version checks reject stale edits. Release snapshots preserve context and scores; severity-based policy decisions do not change. Scores are a heuristic, not probabilities or a validated learned model. Automatic external feeds and code analysis remain pending.

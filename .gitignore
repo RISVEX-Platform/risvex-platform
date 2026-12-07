@@ -1,0 +1,15 @@
+node_modules/
+.env*
+*.zip
+.openai/
+# Machine-local deployment settings and account provisioning records
+.hostinger/
+private/
+.npmrc
+*.pem
+*.key
+*.p12
+*.sql
+*.sqlite*
+*.log
+coverage/

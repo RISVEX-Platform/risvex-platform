@@ -1,0 +1,202 @@
+{
+  "/": {
+    "lastmod": "2026-11-30",
+    "sha256": "f4e6c22ecda384feb7c579ccf747f8545ba2793cb5fbe8b0c91d099c33d8a726"
+  },
+  "/company/": {
+    "lastmod": "2026-11-30",
+    "sha256": "4219f9615bf86417c6f8e10b424b391d42cd7bb42be3eb988cf51b261731c614"
+  },
+  "/product/": {
+    "lastmod": "2026-11-30",
+    "sha256": "6ef1c5979baf52fc412271e48dbd9fe2dcbcd39effd0b2c84fe2dc133209af74"
+  },
+  "/contact/": {
+    "lastmod": "2026-11-30",
+    "sha256": "4562d5f029d7b38d9935c558f8b2ec16e4bca9e706daaa67561719ce847b2acd"
+  },
+  "/privacy/": {
+    "lastmod": "2026-11-30",
+    "sha256": "8bcaa67545482573854a294ebe087234edf9fcbc8deca4797963f42a5b60af9d"
+  },
+  "/terms/": {
+    "lastmod": "2026-11-30",
+    "sha256": "025b402f02d63730af6f858a84dca8d5aad6c0cffe86b314c7b05b4aaac7cfc0"
+  },
+  "/risvex-catalog-usd/": {
+    "lastmod": "2026-11-30",
+    "sha256": "00e58523c3a53dd27fd95a13f77c00242ba5f05abf65dd9c21d80b4902e5ebe1"
+  },
+  "/risvex-catalog-usd/rsv-01.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "8453790cd92274cb77b16c646025c1d7df5786914caa4851c4f42f98291d3966"
+  },
+  "/risvex-catalog-usd/rsv-02.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "f17c71bcbe11b0e1ab01825e6e255578374dc6f98b5588f55b222c1d993c2c88"
+  },
+  "/risvex-catalog-usd/rsv-03.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "ac7571f6f56baf11221e331389c87d769df54583ddf7c4192a8c75feacfa84dc"
+  },
+  "/risvex-catalog-usd/rsv-04.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "719073a63d4c22a7bdb93fedb25fc975fb63b61dd0cdfe4370c181863694971e"
+  },
+  "/risvex-catalog-usd/rsv-05.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "cd36808fb5680ba6f1f128e52d36d46bca6a93eb1e9ae409b43572e5b14fae68"
+  },
+  "/risvex-catalog-usd/rsv-06.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "eea6488212d7c3f66ae779ba5bd0fdaf87eb977700514277ceeb492481eead97"
+  },
+  "/risvex-catalog-usd/rsv-07.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "7580640d41bd473924bd1caf3b079566c6ec2c926783757cb2cf203000115767"
+  },
+  "/risvex-catalog-usd/rsv-08.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "71565a6c987d400e95da6db2ac36c577ff61376a56448a27b3d479f7a4fffdbf"
+  },
+  "/risvex-catalog-usd/rsv-09.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "9cc45b23f22d104e3702f27eb1663e063224e1b1b2611b305d1fb1200e3120b4"
+  },
+  "/risvex-catalog-usd/rsv-10.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "5bad3023e4a94a9681d683172eeabd662c19e261c035291c7c1abc770f2be597"
+  },
+  "/risvex-catalog-usd/rsv-11.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "33fbfbd10c10ac37328c7eb5914c9fd32cd08e4a19964304fa330ac9bdf77054"
+  },
+  "/risvex-catalog-usd/rsv-12.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "0b8e4cc456695dd29684e3cb4571f1a72f9cd9b99fa952d66ee0da331e90f40f"
+  },
+  "/risvex-catalog-usd/rsv-13.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "bd9e5aa2cac5f7bbe1c7b14507fda443003366f6420d53ac10aa22529d55f05e"
+  },
+  "/risvex-catalog-usd/rsv-14.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "67202f8168a3f3648245c1477c4dc99410e179d15a0f35030b00d71af7407c56"
+  },
+  "/risvex-catalog-usd/rsv-15.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "5de43afc0efcfc46e40501d69ea8c62c91e5eb62c9e626ddd33d3c3acdef07ad"
+  },
+  "/risvex-catalog-usd/rsv-16.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "7c9bdea983a1f08253de2d27d7ea31e9a01c91b6090c32b7cc2777e0e00728ec"
+  },
+  "/risvex-catalog-usd/rsv-17.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "623eb12dff4c74c4265129b1f8a65557b9aaba13ada4ffc71c083c43c4d5041a"
+  },
+  "/risvex-catalog-usd/rsv-18.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "b52691be5493d8530bf7bdc6b84ee47521e91d676877b5b340e9fc513f70e51f"
+  },
+  "/risvex-catalog-usd/rsv-19.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "c6e8650f53a9ee575dfa778f057292693861a03fe0df4129c1c0f0f675e0648f"
+  },
+  "/risvex-catalog-usd/rsv-20.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "23cd5bbf9331476db659b3bd1910eed8b784bf103e60e9fe9b5759b36930377a"
+  },
+  "/risvex-catalog-usd/rsv-21.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "b1b78924d6c3d992fa1b23660ff10ad4d4f1f39e2863bb6e440a2bcd8ecf6a4a"
+  },
+  "/risvex-catalog-usd/rsv-22.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "197bd8369822f55179679044c1eefcb677d563f3ea965da0a31285d5638a1ada"
+  },
+  "/risvex-catalog-usd/rsv-23.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "73101b021386c28c3f8c1ae8fadb8cc0e5147df8c9e4dab45afb219198d8f2a1"
+  },
+  "/risvex-catalog-usd/rsv-24.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "dc888305901a5213592ac082dcc2dea1a5aca3f60e410eafca63f1481bdc8e0d"
+  },
+  "/risvex-catalog-usd/rsv-25.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "3c2a7fc90765725fbcde44f23f28c32f17c461df7ea2aedd009ce8b5bb7d259c"
+  },
+  "/risvex-catalog-usd/rsv-26.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "66d6ece2d7dd76228319d9974d9c19bedb63742d00b5c1032c2b20a9949444df"
+  },
+  "/risvex-catalog-usd/rsv-27.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "e6ba3575aecda0673a4e77ca320e96e5d3ef230ce1e91362290117a8db0a8738"
+  },
+  "/risvex-catalog-usd/rsv-28.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "c98d0ffba8434ce8ee148f4e0fb0f390fc59120089a5b43f6ffae557b17155ac"
+  },
+  "/risvex-catalog-usd/rsv-29.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "e358cd3933d0c7ecf7bea7bf0e16e5f900c39e34b34c0b5e9a7895e3eed06c51"
+  },
+  "/risvex-catalog-usd/rsv-30.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "e426c20819e4866cae50a0ceba7fcc38630eb4b0adcab67e49595f8b2104aa72"
+  },
+  "/risvex-catalog-usd/rsv-31.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "ef3a5700a5dbc37e93c4a75430c5b6fedb7f6b846f857135d25476a38bc54e00"
+  },
+  "/risvex-catalog-usd/rsv-32.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "f3737716bb5506073864d7b570fc199540840fa418bbcda601d354aadb8d48c0"
+  },
+  "/risvex-catalog-usd/rsv-33.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "bb384c9cb8c34cbe8924630b68872d969b6d867569ebaeb4714ac9c64b74abe2"
+  },
+  "/risvex-catalog-usd/rsv-34.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "01596ce9b34a9dca98a1c680e952663f4e4b1c4089bec330d47bd3c9268176bf"
+  },
+  "/risvex-catalog-usd/rsv-35.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "a89e19c150e8d0fcfc5a44c80c7fa711eca035555395fa83e17623285a8d4aa8"
+  },
+  "/risvex-catalog-usd/rsv-36.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "488b69dc441dbc43e55428613a05b43ea01a3bb2aae529b6d6343c9d07005b21"
+  },
+  "/risvex-catalog-usd/rsv-37.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "abffb2604fd95efd943eee538f596018ca18edb6b68d5447dba50abb9d85e6ba"
+  },
+  "/risvex-catalog-usd/rsv-38.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "b4cb944f7855525d56095db21df53c80747d9b64d143c176075e5daedbbdafd6"
+  },
+  "/risvex-catalog-usd/rsv-39.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "599a0b6c32a2dc8266dccf1f3e81a6334a43ef6a888df9208b49b64ddb5aeb03"
+  },
+  "/risvex-catalog-usd/rsv-40.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "62519ff00e33271063b4394df1375489cfa6cf45b7c9f844ff952c56865759ff"
+  },
+  "/risvex-catalog-usd/rsv-41.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "917bf25824c8627cdab0978b5d14002ad23f37a412bdd72df36d3293efb534ef"
+  },
+  "/risvex-catalog-usd/rsv-42.html": {
+    "lastmod": "2026-11-30",
+    "sha256": "d7a902288b8d2770d5b6062b17e0eaaa5477b2b7d5e8143e67c911edaab6c2aa"
+  },
+  "/guides/trivy-osv-deduplication/": {
+    "lastmod": "2026-11-30",
+    "sha256": "ccf2f045880d5a0f711ab2287a30d893d2cce6488d69897f186370b404ed0f03"
+  }
+}

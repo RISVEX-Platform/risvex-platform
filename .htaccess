@@ -1,0 +1,6 @@
+Options -Indexes
+<FilesMatch "(^\.|\.(zip|sql|log|md)$|^(server|preview)\.js$|^package(-lock)?\.json$)">
+Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteRule ^(lib|tests|docs|emails|views|private|scripts|evaluation)/ - [F,L]

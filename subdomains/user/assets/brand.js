@@ -1,0 +1,3 @@
+'use strict';
+// The animation reflects real in-flight requests, never blocks navigation and has a reduced-motion fallback.
+(()=>{let pending=0,delay,loader;function show(){if(!pending)return;loader=document.createElement('div');loader.className='brand-loading';loader.setAttribute('role','status');loader.innerHTML='<img class="animated" src="/assets/risvex-loader.webp" alt=""><img class="still" src="/assets/risvex-mark.png" alt=""><span>Working…</span>';document.body.append(loader);}window.addEventListener('risvex:busy',e=>{pending=Math.max(0,pending+(e.detail?1:-1));if(pending===1&&e.detail){clearTimeout(delay);delay=setTimeout(show,200);}if(!pending){clearTimeout(delay);loader?.remove();loader=null;}});})();

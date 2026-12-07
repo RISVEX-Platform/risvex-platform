@@ -1,0 +1,23 @@
+# RISVEX
+
+> RISVEX is a DevSecOps platform for reviewing software security findings and the evidence behind release decisions.
+
+Teams can import scanner reports, triage findings and review release evidence in a signed-in workspace. Automated scanning and isolated fix verification are under development.
+
+## Site guide
+
+- [Homepage in Markdown](https://risvex.io/agent/homepage) — Overview of the review workflow and links for visitors.
+- [Company](https://risvex.io/company/) — RISVEX's approach to reviewing software risk.
+- [Product](https://risvex.io/product/) — How teams bring reports together and review findings.
+- [Trivy and OSV-Scanner deduplication guide](https://risvex.io/guides/trivy-osv-deduplication/) — Compare lockfiles, versions and advisory IDs across reports.
+- [Service catalog](https://risvex.io/risvex-catalog-usd/) — Planned services with starting prices in USD. Confirm availability and scope with the team.
+- [Contact RISVEX](https://risvex.io/contact/) — Email, phone and postal address in Lahore, Pakistan.
+- [Support](https://support.risvex.io/) — Contact the team or email support@risvex.io.
+- [Privacy notice](https://risvex.io/privacy/) — How RISVEX handles account and workspace data.
+- [Terms of use](https://risvex.io/terms/) — Terms for using RISVEX.
+
+## Machine-readable resources
+
+- [Sitemap](https://risvex.io/sitemap.xml) — Canonical public pages.
+- [Crawl and content policy](https://risvex.io/robots.txt) — Search indexing is welcome. AI training is declined.
+- [MCP server card](https://risvex.io/.well-known/mcp/server-card.json) — Connection details for the read-only public guide.

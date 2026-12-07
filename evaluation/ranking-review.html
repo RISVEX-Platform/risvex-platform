@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RISVEX · Finding review</title>
+<style>body{font:1rem/1.55 system-ui,sans-serif;max-width:48rem;margin:auto;padding:2rem;color:#192735}article{border-top:1px solid #ccd5dc;padding:1rem 0}label,textarea{display:block}select,textarea,button,input{font:inherit}textarea{box-sizing:border-box;width:100%;min-height:4rem}button{padding:.5rem 1rem}p{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>Finding review</h1><p>Open your RISVEX review packet. Grade each finding using its evidence and record your reason. Download your progress before closing this page.</p>
+<label>Review packet <input id="file" type="file" accept=".json,application/json"></label><p id="status" role="status"></p><main id="items"></main><button id="save" disabled>Download review</button>
+<script>
+const file=document.querySelector('#file'),statusLine=document.querySelector('#status'),list=document.querySelector('#items'),save=document.querySelector('#save');
+let packet;
+function progress(){statusLine.textContent=packet.items.filter(i=>Number.isInteger(i.grade)&&i.rationale.trim()).length+' of '+packet.items.length+' reviewed';}
+file.onchange=async()=>{
+ const selected=file.files[0]; if(!selected)return;
+ if(packet && !confirm('Replace the open packet? Download your progress first if needed.'))return;
+ try{
+  const incoming=JSON.parse(await selected.text());
+  if(incoming.format!=='risvex-ranking-review-v1'||!Array.isArray(incoming.items)||!incoming.items.length||incoming.items.some(i=>!i||typeof i.evidence!=='string'||typeof i.pr!=='string'||typeof i.rationale!=='string'||(i.grade!==null&&![0,1,2,3].includes(i.grade))))throw Error('Invalid review packet');
+  packet=incoming;list.replaceChildren();
+  for(const item of packet.items){
+   const card=document.createElement('article'),title=document.createElement('h2'),evidence=document.createElement('p'),grade=document.createElement('select'),note=document.createElement('textarea');
+   title.textContent=item.pr;evidence.textContent=item.evidence;
+   grade.add(new Option('Select a grade',''));['No action','Routine follow-up','Review before merge','Urgent before merge'].forEach((s,i)=>grade.add(new Option(i+' — '+s,String(i))));
+   grade.value=item.grade===null?'':String(item.grade);note.value=item.rationale;
+   grade.onchange=()=>{item.grade=grade.value===''?null:Number(grade.value);progress()};note.oninput=()=>{item.rationale=note.value;progress()};
+   card.append(title,evidence);for(const [name,field] of [['Priority',grade],['Reason',note]]){const label=document.createElement('label');label.textContent=name;label.append(field);card.append(label);}
+   list.append(card);
+  }
+  progress();save.disabled=false;
+ }catch(e){statusLine.textContent='Could not open packet: '+e.message;}
+};
+save.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='risvex-ranking-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+</script></html>
