@@ -18,3 +18,11 @@ RISVEX uses the member's GitHub authorization for private lookups. The workspace
 Source code, automated scanning and pull request checks have separate workflows. The repository connection reads metadata. The existing administrative installation and webhook settings are independent of member access.
 
 [GitHub user authorization](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app) · [GitHub installation access](https://docs.github.com/en/rest/apps/installations)
+
+## Review incoming pull requests
+
+Open **Administration → GitHub → Pull request activity**. Expand a revision to see its full base commit, head commit and receipt time in UTC. **Webhook deliveries** shows the underlying event history. This view is restricted to administrators.
+
+RISVEX records new signed events when a pull request opens, reopens, synchronizes or becomes ready for review. The comparison is identified by the installation, base repository, pull request number and both commit SHAs. A retry or a second delivery for the same comparison appears once in the revision list. A change to either commit creates a separate entry. Late deliveries remain historical records. The list is ordered by receipt time, so check the head on GitHub when reviewing the current revision.
+
+Receipt records identify the comparison for report intake. Scanner execution, a release decision and publication of a GitHub check are separate steps.
