@@ -49,13 +49,13 @@ test('member repository access, OAuth replay, isolation, refresh and disconnect 
   await migrate();
   const owners = [randomUUID(), randomUUID()];
   const sessions = [token(),token()];
-  let currentOwner = 0, refreshes = 0, exchanges = 0, pendingExchange, config = fakeConfig, nowId = '101';
+  let currentOwner = 0, sessionOverride, refreshes = 0, exchanges = 0, pendingExchange, config = fakeConfig, nowId = '101';
   const calls = [];
   const privateData = { name:'team/private', url:'https://github.com/team/private', visibility:'private', branch:'main', archived:false };
   const provider = {
     async checkRequest(path, access, body) {
       assert.ok(access);
-      if (body) { calls.push('published'); return {id:7122}; }
+      if (body) { assert.equal(body.conclusion,'action_required'); calls.push('published'); return {id:7122}; }
       if (path.includes('?')) return {total_count:0,check_runs:[]};
       return {id:101,full_name:'team/private',permissions:{push:true}};
     },
@@ -73,12 +73,12 @@ test('member repository access, OAuth replay, isolation, refresh and disconnect 
   };
   const app = express();
   app.use(express.json());
-  app.use((req,_res,next) => {req.user={id:owners[currentOwner]};req.session={id:sessions[currentOwner]};next();});
+  app.use((req,_res,next) => {req.user={id:owners[currentOwner]};req.session={id:sessionOverride ?? sessions[currentOwner]};next();});
   app.use(workspaceGitHub(async()=>{}, {provider,configuration:async()=>config}));
   app.use((e,_req,res,_next)=>res.status(e.status||500).json({error:e.message}));
   async function call(path, method='GET', body) {
     const r = await inject(app,{method,url:path, headers:{'Content-Type':'application/json'},payload:body?JSON.stringify(body):undefined});
-    const data = r.json();
+    const data = r.statusCode === 204 ? null : r.json();
     assert.ok(!JSON.stringify(data).includes('fixture-member-access') && !JSON.stringify(data).includes('rotated-fixture'));
     return {status:r.statusCode,data};
   }
@@ -104,12 +104,22 @@ test('member repository access, OAuth replay, isolation, refresh and disconnect 
     config=fakeConfig;
     const state=await start();
     currentOwner=1;
+    assert.equal((await post('/cancel',{state})).status,204);
     assert.equal((await post('/complete',{state,code:'fixture'})).status,409);
     assert.equal((await post('/repositories/'+ref+'/refresh')).status,404);
     assert.equal((await call('/')).data.repositories.length,0);
     currentOwner=0;
+    sessionOverride=token();
+    assert.equal((await post('/cancel',{state})).status,204);
+    sessionOverride=undefined;
     assert.equal((await post('/complete',{state,code:'fixture'})).status,200);
     assert.equal((await post('/complete',{state,code:'fixture'})).status,409);
+    const canceled=await start();
+    assert.equal((await post('/cancel',{state:'malformed'})).status,400);
+    assert.equal((await post('/cancel',{state:canceled})).status,204);
+    assert.equal((await post('/cancel',{state:canceled})).status,204);
+    assert.equal((await post('/complete',{state:canceled,code:'fixture'})).status,409);
+    assert.equal((await call('/')).data.login,'fixture-member');
     assert.equal(exchanges,1);
     const [stored]=await query('SELECT credential FROM github_member_links WHERE user_id=?',[owners[0]]);
     assert.ok(!stored.credential.includes('fixture-member-access'));
@@ -123,7 +133,7 @@ test('member repository access, OAuth replay, isolation, refresh and disconnect 
     const id=checked.data.id;
     const evidence = randomUUID(),commit='a'.repeat(40);
     await query('INSERT INTO release_checks(id,user_id,repository_url,commit_sha,decision,snapshot,digest) VALUES(?,?,?,?,?,?,?)',
-      [evidence,owners[0],privateData.url,commit,'review','{}','b'.repeat(64)]);
+      [evidence,owners[0],privateData.url,commit,'flag','{}','b'.repeat(64)]);
     const publish = '/release-checks/'+evidence+'/publish';
     currentOwner = 1;
     assert.notEqual((await post(publish)).status,200);

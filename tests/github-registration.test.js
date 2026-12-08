@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateKeyPairSync,randomBytes} from 'node:crypto';
 import {registrationURL, manifest, registrationSettings, registrationRoutes} from '../lib/github-registration.js';
+import {evaluateRelease} from '../lib/releases.js';
 import {publishEvidence} from '../lib/github-checks.js';
 
 test('organization registration fixes the owner, callback and necessary repository permissions', () => {
@@ -33,6 +34,50 @@ test('check publication limits disclosure and records allow as informational', a
   assert.equal(writes[0].head_sha,record.commit_sha);
   assert.deepEqual(Object.keys(writes[0].output).sort(),['summary','title']);
   assert.ok(writes[0].output.summary.includes(record.digest));
+});
+
+test('every release policy decision has a GitHub conclusion', async () => {
+  const policy = {requiredScanners:['semgrep'], blockAt:'Critical', flagAt:'High', missingEvidence:'flag'};
+  const cleanReport = [{scanner:'semgrep', scanner_errors:0, ignored_count:0}];
+  for (const [findings, reports, expected] of [
+    [[], cleanReport, 'neutral'],
+    [[], [], 'action_required'],
+    [[{severity:'High'}], cleanReport, 'action_required'],
+    [[{severity:'Critical'}], cleanReport, 'failure']
+  ]) {
+    const {decision} = evaluateRelease(policy, findings, reports);
+    const writes = [];
+    const request = async (path, _access, body) => {
+      if (body) { writes.push(body); return {id:12}; }
+      if (path.includes('?')) return {total_count:0, check_runs:[]};
+      return {id:21, full_name:'example/team', permissions:{push:true}};
+    };
+    await publishEvidence(request, 'fixture', 'risvex', {...record, decision});
+    assert.deepEqual(writes.map(check => check.conclusion), [expected]);
+  }
+});
+
+test('incomplete check history prevents a duplicate publication', async () => {
+  const repo = {id:21, full_name:'example/team', permissions:{push:true}};
+  for (const history of [null, {}, {check_runs:[]}, {total_count:1,check_runs:[]}, {total_count:101,check_runs:[]}]) {
+    const request = async (path, _access, body) => {
+      assert.equal(body, undefined);
+      return path.includes('?') ? history : repo;
+    };
+    await assert.rejects(publishEvidence(request, 'fixture', 'risvex', record), {status:502});
+  }
+  const pages = [];
+  const request = async (path, _access, body) => {
+    assert.equal(body, undefined);
+    if (!path.includes('?')) return repo;
+    const page = new URL(path,'https://api.github.com').searchParams.get('page');
+    pages.push(page);
+    return {total_count:101, check_runs: page === '1' ? Array(100).fill({}) : [
+      {app:{slug:'risvex'}, id:23, head_sha:record.commit_sha, external_id:'risvex:'+record.id+':'+record.digest}
+    ]};
+  };
+  assert.equal(await publishEvidence(request, 'fixture', 'risvex', record),'23');
+  assert.deepEqual(pages, ['1','2']);
 });
 
 test('publication requires a matching writable repository and recovers an existing check', async () => {

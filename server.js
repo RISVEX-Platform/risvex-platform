@@ -35,7 +35,7 @@ app.use('/api',rateLimit({windowMs:60000,limit:1200,standardHeaders:'draft-8',le
 app.post('/api/integrations/github/webhook',express.raw({type:'application/json',limit:'1mb'}),githubWebhook);
 const normalJSON=express.json({limit:'32kb',strict:true}),reportJSON=express.json({limit:'1mb',strict:true});
 app.use((req,res,next)=>(req.path==='/api/account/findings/import'?reportJSON:normalJSON)(req,res,next));
-app.get('/api/health',(_req,res)=>res.status(ready?200:503).json({status:ready?'ok':'starting',version:'0.14.0',emailConfigured:mailReady()}));
+app.get('/api/health',(_req,res)=>res.status(ready?200:503).json({status:ready?'ok':'starting',version:'0.14.1',emailConfigured:mailReady()}));
 app.use('/api',(_req,res,next)=>ready?next():res.status(503).json({error:'The account service is starting. Please try again shortly.'}));
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 const cookie=(res,sid)=>res.cookie(cookieName,sid,{httpOnly:true,secure,sameSite:'strict',path:'/',maxAge:8*3600000});
