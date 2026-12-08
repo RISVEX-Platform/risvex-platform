@@ -179,6 +179,10 @@ test('database-backed authentication, CSRF, expiry, token replay and tenant isol
  await query('INSERT INTO admin_members(user_id) VALUES(?)',[ids[0]]);
  assert.equal((await a.call('/api/admin/overview')).status,200);
  assert.equal((await b.call('/api/admin/overview')).status,403);
+ assert.equal((await b.call('/api/admin/github/events')).status,403);
+ const activity=await a.call('/api/admin/github/events');
+ assert.equal(activity.status,200);
+ assert.ok(Array.isArray(activity.body.events)&&Array.isArray(activity.body.revisions));
  assert.equal((await a.call('/api/admin/overview','GET',{}, {Origin:'https://support.risvex.io'})).status,403);
  assert.equal((await a.call('/api/admin/smtp','POST',{})).status,403);
  assert.equal((await a.call('/api/admin/unlock','POST',{password:pass},{'X-CSRF-Token':'wrong'})).status,403);
