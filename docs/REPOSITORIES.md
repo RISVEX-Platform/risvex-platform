@@ -26,3 +26,11 @@ Open **Administration → GitHub → Pull request activity**. Expand a revision 
 RISVEX records new signed events when a pull request opens, reopens, synchronizes or becomes ready for review. The comparison is identified by the installation, base repository, pull request number and both commit SHAs. A retry or a second delivery for the same comparison appears once in the revision list. A change to either commit creates a separate entry. Late deliveries remain historical records. The list is ordered by receipt time, so check the head on GitHub when reviewing the current revision.
 
 Receipt records identify the comparison for report intake. Scanner execution, a release decision and publication of a GitHub check are separate steps.
+
+## CI reports for the RISVEX pilot
+
+On pushes to `RISVEX-Platform/risvex-platform` on `development`, the CI workflow scans the pushed commit with Gitleaks and runs npm audit on production dependencies. The separate delivery job requests a short-lived GitHub Actions identity bound to the SHA-256 digest of the submitted summary. Repository, owner, workflow, branch and commit come from the signed identity. The privileged job runs without a checkout.
+
+**Administration → GitHub → Pull request activity** matches each report to a signed revision by installation, repository ID and head commit. Reports and webhook deliveries can arrive in either order. Each run attempt is immutable. The most recent run and attempt are displayed, including a failed attempt. If only one scanner ran, the other is marked missing. Expand a report to compare its SHA-256 digest or follow the link to GitHub Actions.
+
+The report contains scanner versions, outcome, finding counts and digests. Raw findings and credentials stay out of the delivery payload. Gitleaks findings and npm advisories at moderate severity or above fail the verification job. A CI summary is independent of workspace policy decisions and member-authorized GitHub checks.

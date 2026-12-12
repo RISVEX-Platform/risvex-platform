@@ -4,3 +4,10 @@
 .pr-revision summary{cursor:pointer;overflow-wrap:anywhere}
 .pr-revision dl{margin:.8rem 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.45rem 1rem}
 .pr-revision dd{margin:0;overflow-wrap:anywhere}
+
+.ci-results{display:grid;gap:.65rem;overflow-wrap:anywhere;padding:.35rem 0}
+.ci-result{border-left:2px solid #55b5e9;padding:.25rem .8rem}
+.ci-result strong{display:block}
+.ci-result details{font-size:.85rem;margin-top:.35rem;color:#b1c8da}
+.ci-result summary:hover,.pr-revision>summary:hover{color:#7dd3fc}
+@media(max-width:480px){.pr-revision dl{grid-template-columns:minmax(0,1fr);gap:.25rem}.pr-revision dd{margin-bottom:.5rem}}

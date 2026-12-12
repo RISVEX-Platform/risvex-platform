@@ -1,3 +1,4 @@
+import {ciReportReceiver} from './lib/ci-reports.js';
 import {installAgentDiscovery} from './lib/agent-discovery.js';
 import express from 'express';
 import {workspaceGitHub} from './lib/workspace-github.js';
@@ -22,7 +23,7 @@ import {mailReady,sendMail,origin} from './lib/mail.js';
 const app=express(),root=path.dirname(fileURLToPath(import.meta.url));
 const secure=process.env.NODE_ENV!=='test';
 const cookieName=secure?'__Host-risvex':'risvex-test';
-let ready=false;
+let ready=false, starting;
 const dummy=hashPassword(token());
 app.disable('x-powered-by');
 app.set('trust proxy',Number(process.env.TRUST_PROXY_HOPS||0));
@@ -32,10 +33,21 @@ installAgentDiscovery(app);
 app.use('/api',(_req,res,next)=>{res.set('Cache-Control','no-store');res.set('X-Robots-Tag','noindex');next();});
 app.use('/api',(req,res,next)=>{const incoming=req.get('origin');if(incoming){if(!allowedOrigin(incoming))return res.status(403).json({error:'Request origin rejected.'});res.set('Access-Control-Allow-Origin',incoming);res.set('Access-Control-Allow-Credentials','true');res.vary('Origin');}if(req.method==='OPTIONS'){res.set('Access-Control-Allow-Methods','GET, POST, DELETE, OPTIONS');res.set('Access-Control-Allow-Headers','Content-Type, X-CSRF-Token');return res.sendStatus(204);}next();});
 app.use('/api',rateLimit({windowMs:60000,limit:1200,standardHeaders:'draft-8',legacyHeaders:false,validate:{trustProxy:false,xForwardedForHeader:false}}));
+// A new worker may receive a request while its settings are still loading.
+app.use('/api',async (_req,_res,next)=>{
+  if (!ready && starting) {
+    let timer;
+    try {
+      await Promise.race([starting,new Promise(resolve => { timer=setTimeout(resolve,5000); })]);
+    } finally { clearTimeout(timer); }
+  }
+  next();
+});
+app.post('/api/integrations/github/ci',express.raw({type:'application/json',limit:'8kb',inflate:false}),ciReportReceiver());
 app.post('/api/integrations/github/webhook',express.raw({type:'application/json',limit:'1mb'}),githubWebhook);
 const normalJSON=express.json({limit:'32kb',strict:true}),reportJSON=express.json({limit:'1mb',strict:true});
 app.use((req,res,next)=>(req.path==='/api/account/findings/import'?reportJSON:normalJSON)(req,res,next));
-app.get('/api/health',(_req,res)=>res.status(ready?200:503).json({status:ready?'ok':'starting',version:'0.15.0',emailConfigured:mailReady()}));
+app.get('/api/health',(_req,res)=>res.status(ready?200:503).json({status:ready?'ok':'starting',version:'0.16.0',emailConfigured:mailReady()}));
 app.use('/api',(_req,res,next)=>ready?next():res.status(503).json({error:'The account service is starting. Please try again shortly.'}));
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 const cookie=(res,sid)=>res.cookie(cookieName,sid,{httpOnly:true,secure,sameSite:'strict',path:'/',maxAge:8*3600000});
@@ -188,8 +200,9 @@ app.get('/github/callback/', (_req, res) => {
 app.use(express.static(path.join(root,'public'),{dotfiles:'deny',etag:true,maxAge:0}));
 app.use((_req,res)=>res.status(404).sendFile(path.join(root,'public/404.html')));
 app.use((err,_req,res,_next)=>{if(err.status===429)res.set('Retry-After','900');const status=err.status||((err.message||'').startsWith('Enter ')||(err.message||'').startsWith('Use ')?400:500);if(status>=500)console.error('Request failed:',err.code||err.name);res.status(status).json({...(err.code==='OTP_INVALID'?{code:'OTP_INVALID'}:{}),error:status>=500&&status!==503?'Something went wrong. Please try again.':err.message});});
-async function init(){try{await migrate();if(process.env.NODE_ENV!=='test')await loadSettings();ready=true;console.log('RISVEX database ready');}catch(e){console.error('Database initialization pending:',e.code||e.name);setTimeout(init,15000).unref();}}
-if(process.env.NODE_ENV!=='test')init();
+async function init(){try{await migrate();if(process.env.NODE_ENV!=='test')await loadSettings();ready=true;console.log('RISVEX database ready');}catch(e){console.error('Database initialization pending:',e.code||e.name);setTimeout(startWorker,15000).unref();}}
+function startWorker(){starting=init();}
+if(process.env.NODE_ENV!=='test')startWorker();
 const cleanup=setInterval(async()=>{if(!ready)return;try{await query('DELETE FROM github_member_states WHERE expires_at<UTC_TIMESTAMP()');await query('DELETE FROM email_otp WHERE expires_at<UTC_TIMESTAMP()');await query('DELETE FROM admin_reauth WHERE expires_at<UTC_TIMESTAMP()');await query('DELETE FROM app_access WHERE expires_at<UTC_TIMESTAMP()');await query('DELETE FROM sessions WHERE expires_at<UTC_TIMESTAMP()');await query('DELETE FROM auth_tokens WHERE expires_at<UTC_TIMESTAMP()');await query('DELETE FROM rate_limits WHERE expires_at<UTC_TIMESTAMP()');}catch{console.error('Cleanup deferred');}},3600000);cleanup.unref();
 if(process.env.NODE_ENV!=='test')app.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('RISVEX listening'));
 export {app,init};
