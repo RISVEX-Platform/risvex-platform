@@ -4,7 +4,7 @@ import express from 'express';
 import {workspaceGitHub} from './lib/workspace-github.js';
 import {requireOtp,otpEnabled} from './lib/otp.js';
 import {adminRoutes} from './lib/admin.js';
-import {isAdmin,loadSettings} from './lib/settings.js';
+import {isAdmin,loadSettings,setting} from './lib/settings.js';
 import {githubWebhook} from './lib/github.js';
 import {createAppCode,consumeAppCode,checkAppProof} from './lib/app-access.js';
 import {riskRoutes} from './lib/risk.js';
@@ -47,7 +47,10 @@ app.post('/api/integrations/github/ci',express.raw({type:'application/json',limi
 app.post('/api/integrations/github/webhook',express.raw({type:'application/json',limit:'1mb'}),githubWebhook);
 const normalJSON=express.json({limit:'32kb',strict:true}),reportJSON=express.json({limit:'1mb',strict:true});
 app.use((req,res,next)=>(req.path==='/api/account/findings/import'?reportJSON:normalJSON)(req,res,next));
-app.get('/api/health',(_req,res)=>res.status(ready?200:503).json({status:ready?'ok':'starting',version:'0.16.0',emailConfigured:mailReady()}));
+app.get('/api/health',(_req,res)=>res.status(ready?200:503).json({
+  status:ready?'ok':'starting',version:'0.16.0',emailConfigured:mailReady(),
+  ciReports:ready && Boolean(setting('github')?.installationId)
+}));
 app.use('/api',(_req,res,next)=>ready?next():res.status(503).json({error:'The account service is starting. Please try again shortly.'}));
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 const cookie=(res,sid)=>res.cookie(cookieName,sid,{httpOnly:true,secure,sameSite:'strict',path:'/',maxAge:8*3600000});
