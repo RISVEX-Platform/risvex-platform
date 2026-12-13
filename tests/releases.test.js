@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validatePolicy,evaluateRelease,evidenceDigest} from '../lib/releases.js';
 const baseline={name:'Baseline',blockAt:'Critical',flagAt:'High',missingEvidence:'flag',requiredScanners:['semgrep','trivy','gitleaks']};
-const imports=baseline.requiredScanners.map(scanner=>({scanner,scanner_errors:0,ignored_count:0}));
+const imports=baseline.requiredScanners.map(scanner=>({scanner,scanner_errors:0,ignored_count:0,outcome:"empty",finding_count:0}));
 test('policies reject invalid thresholds, empty scanners and unsafe missing-evidence choices',()=>{
  for(const patch of [{name:''},{blockAt:'none'},{blockAt:'Low',flagAt:'High'},{requiredScanners:[]},{requiredScanners:['semgrep','semgrep']},{requiredScanners:['unknown']},{missingEvidence:'allow'}])assert.throws(()=>validatePolicy({...baseline,...patch}));
  assert.deepEqual(validatePolicy(baseline).requiredScanners,['gitleaks','semgrep','trivy']);

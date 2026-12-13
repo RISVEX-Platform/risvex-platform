@@ -1,1 +1,8 @@
 @import url('/assets/professional.css');
+.scanner-entry{min-width:0;margin:16px 0;padding:14px 18px;border:1px solid var(--edge);border-radius:12px}
+.scanner-entry legend{font-size:14px;font-weight:600;padding:0 6px}
+.scanner-entry .grid.two{row-gap:10px}
+.scanner-entry label{margin:4px 0;min-width:0}
+.scanner-entry button{margin-top:12px}
+#import-history code{overflow-wrap:anywhere;white-space:normal}
+#import-form .toolbar{flex-wrap:wrap;justify-content:space-between}
