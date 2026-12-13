@@ -143,6 +143,95 @@ async function dependencyMatchesView() {
   }
 }
 
+function scannerLabel(row) {
+  const name = {semgrep:'Semgrep',trivy:'Trivy',osv:'OSV',gitleaks:'Gitleaks'}[row.scanner] || row.scanner;
+  return row.scanner_version ? name+' '+row.scanner_version : name;
+}
+
+function describeCoverage(row) {
+  if (!row) return ['Missing','No report for this commit'];
+  if (row.outcome==='failed') return ['Failed','The scanner did not complete'];
+  if (row.scanner_errors>0 || row.ignored_count>0 || row.outcome==='incomplete')
+    return ['Incomplete',row.scanner_errors+' scanner errors · '+row.ignored_count+' unsupported results'];
+  if (row.outcome==='empty' && row.finding_count===0) return ['Imported','No findings in this report'];
+  if (row.outcome==='findings' && row.finding_count>0)
+    return ['Imported',row.finding_count===1?'1 distinct finding':row.finding_count+' distinct findings'];
+  return ['Unknown','Coverage details unavailable'];
+}
+
+function configureReports(form) {
+  const names = {semgrep:'Semgrep',trivy:'Trivy vulnerabilities',gitleaks:'Gitleaks secrets',osv:'OSV dependencies'};
+  const container = form.querySelector('#report-entries'), add = form.querySelector('#add-report');
+  const entries = () => [...container.children];
+  function refresh() {
+    const chosen = entries().map(row=>row.querySelector('[name=scanner]').value);
+    add.hidden = chosen.length===4;
+    form.elements.commit.pattern = chosen.length>1 ? '([a-fA-F0-9]{40}|[a-fA-F0-9]{64})' : '[a-fA-F0-9]{7,64}';
+    form.elements.commit.title = chosen.length>1 ? 'Use a full commit SHA for multiple scanners' : '7 to 64 hexadecimal characters';
+    for (const [index,row] of entries().entries()) {
+      const selector = row.querySelector('[name=scanner]');
+      for (const option of selector.options) option.disabled = option.value!==selector.value && chosen.includes(option.value);
+      const failed = row.querySelector('[name=status]').value==='failed';
+      const file = row.querySelector('[type=file]');
+      file.required = !failed;
+      file.disabled = file.parentElement.hidden = failed;
+      if (failed) file.value='';
+      row.querySelector('[name=sourceRoot]').parentElement.hidden = failed || selector.value!=='osv';
+      row.querySelector('legend').textContent = 'Report '+(index+1);
+      row.querySelector('button').hidden = chosen.length===1;
+    }
+  }
+  function insert() {
+    const row = document.createElement('fieldset');
+    row.className='scanner-entry';
+    row.innerHTML=`<legend></legend>
+      <div class="grid two">
+        <label>Scanner<select name="scanner">${Object.entries(names).map(([key,name])=>`<option value="${key}">${name}</option>`).join('')}</select></label>
+        <label>Run outcome<select name="status"><option value="completed">Completed with JSON</option><option value="failed">Failed without a report</option></select></label>
+        <label>JSON report<input type="file" accept=".json,application/json"></label>
+        <label>Scanner version (optional)<input name="scannerVersion" maxlength="64" placeholder="e.g. 1.23.0" autocomplete="off"></label>
+      </div>
+      <label>OSV checkout root for absolute paths<input name="sourceRoot" maxlength="500" placeholder="/home/me/project"></label>
+      <button type="button" class="secondary">Remove report</button>`;
+    const selector = row.querySelector('[name=scanner]');
+    selector.value=Object.keys(names).find(key=>!entries().some(other=>other.querySelector('[name=scanner]').value===key));
+    selector.onchange=()=>{
+      row.querySelector('[type=file]').value='';
+      row.querySelector('[name=scannerVersion]').value='';
+      row.querySelector('[name=sourceRoot]').value='';
+      refresh();
+    };
+    row.querySelector('[name=status]').onchange=refresh;
+    row.querySelector('button').onclick=()=>{row.remove();refresh();add.focus();};
+    container.append(row);
+    refresh();
+    if(entries().length>1)selector.focus();
+  }
+  insert();
+  add.onclick=insert;
+  return async () => {
+    const payload = {repository:form.elements.repository.value,commit:form.elements.commit.value};
+    // Capture one consistent selection before starting asynchronous file reads.
+    const files = entries().map(row=>{
+      const scanner = row.querySelector('[name=scanner]').value;
+      const status = row.querySelector('[name=status]').value;
+      const scannerVersion = row.querySelector('[name=scannerVersion]').value.trim();
+      const entry = {scanner,status,scannerVersion};
+      if (scanner==='osv' && status==='completed') entry.sourceRoot=row.querySelector('[name=sourceRoot]').value;
+      return {entry,file:row.querySelector('[type=file]').files[0]};
+    });
+    if(files.reduce((n,x)=>n+(x.file?.size||0),0)>900000)throw Error('Choose reports totaling no more than 900 KB.');
+    for (const {entry,file} of files) {
+      if (entry.status==='failed') continue;
+      if(!file)throw Error('Choose a JSON file for '+names[entry.scanner]+'.');
+      try{entry.report=JSON.parse(await file.text());}
+      catch{throw Error('Check the JSON file for '+names[entry.scanner]+'.');}
+    }
+    const reports=files.map(x=>x.entry);
+    return reports.length===1 ? {...payload,...reports[0]} : {...payload,reports};
+  };
+}
+
 async function findingsView(){
  const selectedId=new URLSearchParams(location.search).get('repo');
  const selected=selectedId && account?.repositories.find(row=>row.id===selectedId);
@@ -156,8 +245,16 @@ async function findingsView(){
    if(cursor)params.set('before',cursor);
    return params.size?'?'+params.toString():'';
  };
- $('#content').innerHTML=hero('SECURITY','Findings','Import a scanner JSON report and review the results in your workspace.','Report import')+`<section class="panel"><div class="section-line"><h2>Import a report</h2><button class="secondary" id="sample-report">Download example</button></div><p>Run your scanner in your own environment and upload its JSON output. Trivy imports vulnerability results; other Trivy categories are not imported. OSV imports lockfile and SBOM results; advisory IDs remain separate, and missing numeric group severity stays Unknown. Gitleaks secret values and match text are discarded. Only finding metadata is retained; raw code snippets, fixes and traces are discarded. Review messages for sensitive content before uploading.</p><form id="import-form"><div class="grid two"><label>Repository URL<input type="url" name="repository" placeholder="https://github.com/team/project" required maxlength="300"></label><label>Commit SHA<input name="commit" pattern="[a-fA-F0-9]{7,64}" minlength="7" maxlength="64" required placeholder="Commit that was scanned"></label></div><label>Scanner<select name="scanner"><option value="semgrep">Semgrep</option><option value="trivy">Trivy vulnerabilities</option><option value="gitleaks">Gitleaks secrets</option><option value="osv">OSV dependencies</option></select></label><label>OSV checkout root (only for absolute source paths)<input name="sourceRoot" maxlength="500" placeholder="For example: /home/me/project"></label><label>JSON report<input id="report-file" type="file" accept=".json,application/json" required></label><p class="import-note">Up to 500 findings and 900 KB per upload. Re-importing the same commit, rule and location skips exact duplicates. Different commits are kept separate.</p><button id="import-submit" ${account?'':'disabled'}>Import findings</button>${account?'':'<p><a class="text-link" href="https://user.risvex.io/login/">Sign in to import and save findings →</a></p>'}</form><div id="message" class="message" role="status"></div></section><section class="panel"><div class="section-line"><h2>Import history</h2><button type="button" id="refresh-imports" class="secondary">Refresh history</button></div><p>Reports supplied to this workspace. Import time is not scanner execution time. Earlier imports without provenance records are not listed.</p><div id="import-history" class="empty">Sign in to view report history.</div><button type="button" id="more-imports" class="secondary" hidden>Load older reports</button></section><section class="panel"><div class="section-line"><h2>Your findings</h2><a class="text-link" href="/dependency-matches/">Dependency matches →</a><button id="export-findings" class="secondary" disabled>Export JSON</button></div><div class="toolbar"><input id="finding-search" aria-label="Search findings" placeholder="Search rules, messages or paths"><select id="severity-filter" aria-label="Filter severity"><option value="">All severities</option>${['Critical','High','Medium','Low','Info','Unknown'].map(x=>'<option>'+x+'</option>').join('')}</select><select id="status-filter" aria-label="Filter review status"><option value="">All review states</option><option>Open</option><option>Reviewing</option><option>Dismissed</option></select></div><div id="finding-list" class="empty">${account?'Loading your findings…':'Sign in to view your saved findings.'}</div></section>`;
+ $('#content').innerHTML=hero('SECURITY','Findings','Review scanner results for a specific repository and commit.','Report import')+`<section class="panel">
+ <div class="section-line"><h2>Import results</h2><button class="secondary" id="sample-report" title="Download an example for the first scanner">Download example</button></div>
+ <p>Choose a report for each scanner that ran. If a run failed, record the failure so your next release check can account for it.</p>
+ <details><summary>Supported reports and privacy</summary><p>Use Semgrep JSON, Trivy vulnerabilities, OSV lockfile or SBOM results, or Gitleaks JSON. Review report messages for sensitive content before upload. RISVEX discards Gitleaks secret and match fields, code snippets and raw report files. Versions are supplied by you or read from the report.</p></details>
+ <form id="import-form"><div class="grid two"><label>Repository URL<input type="url" name="repository" placeholder="https://github.com/team/project" required maxlength="300"></label><label>Commit SHA<input name="commit" pattern="[a-fA-F0-9]{7,64}" minlength="7" maxlength="64" required placeholder="Commit that was scanned"></label></div><div id="report-entries"></div>
+ <p class="import-note">Use a full commit SHA for multiple scanners and release checks. Up to 500 findings and 900 KB combined. Exact duplicates are skipped.</p>
+ <div class="toolbar"><button type="button" id="add-report" class="secondary">Add scanner</button>
+ <button id="import-submit" ${account?'':'disabled'}>Save results</button></div>${account?'':'<p><a class="text-link" href="https://user.risvex.io/login/">Sign in to import and save findings →</a></p>'}</form><div id="message" class="message" role="status"></div></section><section class="panel"><div class="section-line"><h2>Import history</h2><button type="button" id="refresh-imports" class="secondary">Refresh history</button></div><p>Reports supplied to this workspace. Import time is not scanner execution time. Earlier imports without provenance records are not listed.</p><div id="import-history" class="empty">Sign in to view report history.</div><button type="button" id="more-imports" class="secondary" hidden>Load older reports</button></section><section class="panel"><div class="section-line"><h2>Your findings</h2><a class="text-link" href="/dependency-matches/">Dependency matches →</a><button id="export-findings" class="secondary" disabled>Export JSON</button></div><div class="toolbar"><input id="finding-search" aria-label="Search findings" placeholder="Search rules, messages or paths"><select id="severity-filter" aria-label="Filter severity"><option value="">All severities</option>${['Critical','High','Medium','Low','Info','Unknown'].map(x=>'<option>'+x+'</option>').join('')}</select><select id="status-filter" aria-label="Filter review status"><option value="">All review states</option><option>Open</option><option>Reviewing</option><option>Dismissed</option></select></div><div id="finding-list" class="empty">${account?'Loading your findings…':'Sign in to view your saved findings.'}</div></section>`;
  const screen=$('#import-form');
+ const readReports=configureReports(screen);
  if(selected){
    screen.elements.repository.value=selected.url;
    screen.elements.repository.readOnly=true;
@@ -166,26 +263,59 @@ async function findingsView(){
    const clear=document.createElement('a');clear.href='/findings/';clear.textContent='Show all repositories';
    scope.append(clear);screen.closest('section').before(scope);
  }
- let importRows=[],nextCursor=null,historyBusy=false;
- async function loadHistory(append=false){if(historyBusy||!account)return;historyBusy=true;try{const result=await api('/api/account/imports'+parameters(append?nextCursor:null));if(!screen.isConnected)return;importRows=append?[...importRows,...result.imports]:result.imports;nextCursor=result.nextCursor;$('#import-history').innerHTML=importRows.length?`<div class="tablewrap"><table><thead><tr><th>Scanner / repository</th><th>Commit</th><th>Coverage notes</th><th>Imported (UTC)</th><th>Evidence</th></tr></thead><tbody>${importRows.map(x=>`<tr><td>${esc(x.scanner)}<br><small>${esc(x.repository_url)}</small></td><td><code>${esc(x.commit_sha)}</code></td><td>${Number(x.scanner_errors)||Number(x.ignored_count)?esc(x.scanner_errors)+' scanner errors; '+esc(x.ignored_count)+' unsupported results':'No recorded errors or unsupported results'}<br><small>User-supplied report</small></td><td>${esc(x.created_at)}</td><td><details><summary>Report digest</summary><small style="overflow-wrap:anywhere">${esc(x.report_digest)}</small><p class="import-note">SHA-256 of the parsed JSON representation. Not a scanner signature or the original file-byte digest.</p></details></td></tr>`).join('')}</tbody></table></div>`:'No recorded imports yet. Import a report to capture its provenance.';$('#more-imports').hidden=!nextCursor;}catch(e){message(e.message,true);}finally{historyBusy=false;}}
+ let importRows=[],nextCursor=null,historyBusy=false,historySequence=0;
+ async function loadHistory(append=false){
+   if(!account || !screen.isConnected || (historyBusy && append))return;
+   const sequence=++historySequence;
+   historyBusy=true;
+   try{
+     const result=await api('/api/account/imports'+parameters(append?nextCursor:null));
+     if(!screen.isConnected || sequence!==historySequence)return;
+     importRows=append?[...importRows,...result.imports]:result.imports;
+     nextCursor=result.nextCursor;
+     $('#import-history').innerHTML=importRows.length?`<div class="tablewrap"><table>
+       <thead><tr><th>Scanner / repository</th><th>Commit</th><th>Coverage</th><th>Imported (UTC)</th><th>Evidence</th></tr></thead>
+       <tbody>${importRows.map(x=>{
+         const [state,note]=describeCoverage(x);
+         return `<tr><td>${esc(scannerLabel(x))}<br><small>${esc(x.repository_url)}</small></td>
+           <td><code>${esc(x.commit_sha)}</code></td><td>${esc(state)}<br><small>${esc(note)}</small></td>
+           <td>${esc(x.created_at)}</td><td><details><summary>Details</summary>
+           ${x.batch_id?'<p>Import group<br><code>'+esc(x.batch_id)+'</code></p>':''}
+           ${x.report_digest?'<p>Parsed JSON SHA-256<br><code>'+esc(x.report_digest)+'</code></p>':'No file supplied'}
+           </details></td></tr>`;
+       }).join('')}</tbody></table></div>`:'No imports yet.';
+     $('#more-imports').hidden=!nextCursor;
+   }catch(e){if(screen.isConnected && sequence===historySequence)message(e.message,true);}
+   finally{if(sequence===historySequence)historyBusy=false;}
+ }
  $('#refresh-imports').onclick=()=>loadHistory();$('#more-imports').onclick=()=>loadHistory(true);if(account)loadHistory();
  const sample={results:[{check_id:'example.sql-review',path:'src/example.py',start:{line:12,col:1},end:{line:12,col:30},extra:{severity:'WARNING',message:'Illustrative finding for testing the import workflow.'}}],errors:[]};$('#sample-report').onclick=()=>download('risvex-'+$('#import-form select[name=scanner]').value+'-example.json',({semgrep:sample,osv:{results:[{source:{path:'package-lock.json',type:'lockfile'},packages:[{package:{name:'example-package',version:'1.0.0',ecosystem:'npm'},vulnerabilities:[{id:'EXAMPLE-001'}],groups:[{ids:['EXAMPLE-001'],max_severity:'7.5'}]}]}]},trivy:{Results:[{Target:'package-lock.json',Vulnerabilities:[{VulnerabilityID:'EXAMPLE-001',PkgName:'example-package',InstalledVersion:'1.0.0',Severity:'HIGH'}]}]},gitleaks:[{RuleID:'example-token',File:'src/config.js',StartLine:5,StartColumn:1}]}[$('#import-form select[name=scanner]').value]));
  let rows=[];const render=()=>{if(!screen.isConnected)return;const term=$('#finding-search').value.toLowerCase(),severity=$('#severity-filter').value,state=$('#status-filter').value;const filtered=rows.filter(r=>(!severity||r.severity===severity)&&(!state||r.status===state)&&(r.rule_id+' '+r.file_path+' '+r.message).toLowerCase().includes(term));$('#finding-list').className=filtered.length?'':'empty';$('#finding-list').innerHTML=filtered.length?`<div class="tablewrap"><table><thead><tr><th>Finding</th><th>Location</th><th>Severity</th><th>Review state</th></tr></thead><tbody>${filtered.map(r=>`<tr><td><div class="finding-title">${esc(r.rule_id)}</div><details><summary>Details</summary><div class="finding-detail">${esc(r.message)}</div><small>${esc(r.repository_url)}<br>Commit ${esc(r.commit_sha)}</small></details></td><td>${esc(r.file_path)}${r.line_number?':'+r.line_number:''}</td><td><span class="badge ${['Critical','High'].includes(r.severity)?'amber':''}">${esc(r.severity)}</span></td><td><select data-finding="${esc(r.id)}" aria-label="Review state for ${esc(r.rule_id)}">${['Open','Reviewing','Dismissed'].map(x=>`<option ${r.status===x?'selected':''}>${x}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div><p class="import-note">Review states are human triage decisions, not evidence of a verified fix.</p>`:'No findings match this view.';document.querySelectorAll('[data-finding]').forEach(el=>el.onchange=async()=>{el.disabled=true;try{await api('/api/account/findings/'+el.dataset.finding+'/status','POST',{status:el.value});rows.find(r=>r.id===el.dataset.finding).status=el.value;message('Review state saved.');}catch(e){message(e.message,true);}finally{render();}});};
  async function load(){const result=await api('/api/account/findings'+parameters());if(!screen.isConnected)return;rows=result.findings;$('#export-findings').disabled=!rows.length;$('#export-findings').onclick=()=>download('risvex-findings.json',{exportedAt:new Date().toISOString(),source:'Imported scanner reports; not a verification certificate',findings:rows});render();}
  for(const id of ['finding-search','severity-filter','status-filter'])$('#'+id).oninput=render;
- $('#import-form').onsubmit=async e=>{e.preventDefault();const button=$('#import-submit');button.disabled=true;try{const file=$('#report-file').files[0];if(!file||file.size>900000)throw Error('Choose a JSON report no larger than 900 KB.');let report;try{report=JSON.parse(await file.text());}catch{throw Error('This file is not valid JSON.');}const r=await api('/api/account/findings/import','POST',{...Object.fromEntries(new FormData(e.target)),report});await load();await loadHistory();message(r.message+(r.scannerErrors?' Scanner reported '+r.scannerErrors+' error(s); scan coverage may be incomplete.':''));}catch(err){message(err.message,true);}finally{if(button.isConnected)button.disabled=false;}};
+ screen.onsubmit=async e=>{
+   e.preventDefault();
+   const button=$('#import-submit');
+   if(button.disabled)return;
+   button.disabled=true;
+   try{
+     const request=await readReports();
+     if(!screen.isConnected)return;
+     const r=await api('/api/account/findings/import','POST',request);
+     if(!screen.isConnected)return;
+     message(r.message);
+     try{await Promise.all([load(),loadHistory()]);}
+     catch{if(screen.isConnected)message(r.message+' Refresh the page to see the latest findings.',true);}
+   }catch(err){if(screen.isConnected)message(err.message,true);}
+   finally{if(button.isConnected)button.disabled=false;}
+ };
  if(account)try{await load();}catch(e){message(e.message,true);if($('#finding-list'))$('#finding-list').textContent='Could not load findings. Please retry.';}
 }
 function verdictCoverage(snapshot) {
   const imports = new Map(snapshot.imports.map(row => [row.scanner,row]));
   const rows = snapshot.policy.requiredScanners.map(scanner => {
     const report = imports.get(scanner);
-    if (!report) return [scanner,'Missing','No report for this commit'];
-    const errors = Number(report.scanner_errors), ignored = Number(report.ignored_count);
-    if (!Number.isInteger(errors) || errors < 0 || !Number.isInteger(ignored) || ignored < 0 ||
-        report.scanner_errors == null || report.ignored_count == null) return [scanner,'Unknown','Coverage details unavailable'];
-    if (errors || ignored) return [scanner,'Incomplete',errors+' scanner errors; '+ignored+' unsupported results'];
-    return [scanner,'Imported','No reported coverage errors'];
+    return [report ? scannerLabel(report) : scanner,...describeCoverage(report)];
   });
   return '<h3>Required scanner coverage</h3>'+table(['Scanner','Evidence','Details'],rows)+
     '<p>Fix verification: no isolated build, test or rescan is recorded in this policy check.</p>';
@@ -212,7 +342,7 @@ async function releasesView(){
    }
  };
  $('#release-json').onclick=async()=>{try{const r=await fetch(API+'/api/account/release-checks/'+s.id+'/export',{credentials:'include'});if(!r.ok)throw Error('Could not download evidence. Sign in and retry.');saveBlob('risvex-release-'+s.id+'.json',await r.blob());}catch(e){message(e.message,true);}};
- $('#release-html').onclick=()=>{const html=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RISVEX release evidence</title><style>body{font:16px/1.6 system-ui;max-width:960px;margin:48px auto;padding:24px;color:#172033}h1{font-size:36px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccd4df;padding:10px;text-align:left}small,code{overflow-wrap:anywhere}@media print{body{margin:0}}</style><h1>RISVEX · Release evidence</h1><h2>${esc(s.decision.toUpperCase())}</h2><p>${esc(s.repository)}<br>Commit: ${esc(s.commit)}<br>Created: ${esc(s.createdAt)}<br>Policy: ${esc(s.policy.name)} (${esc(s.policy.id)})</p><h2>Why this verdict?</h2><ul>${s.reasons.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>${verdictCoverage(s)}<h2>Policy</h2><p>Block: ${esc(s.policy.blockAt)} or higher. Review: ${esc(s.policy.flagAt)} or higher. Missing evidence: ${esc(s.policy.missingEvidence)}. Required reports: ${esc(s.policy.requiredScanners.join(', '))}.</p><h2>Scanner imports</h2>${table(['Scanner','Errors','Unsupported results','Imported (UTC)'],s.imports.map(x=>[x.scanner,x.scanner_errors,x.ignored_count,x.created_at]))}<h2>Findings</h2>${table(['Rule','Path','Severity','Review state'],s.findings.map(x=>[x.rule_id,x.file_path,x.severity,x.status]))}<h2>Limitations</h2><ul>${s.limitations.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><p>SHA-256 of the separately downloaded JSON bytes: <code>${esc(digest)}</code>. This is not a signature.</p></html>`;saveBlob('risvex-release-'+s.id+'.html',new Blob([html],{type:'text/html'}));};result.scrollIntoView({behavior:'smooth',block:'start'});}
+ $('#release-html').onclick=()=>{const html=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RISVEX release evidence</title><style>body{font:16px/1.6 system-ui;max-width:960px;margin:48px auto;padding:24px;color:#172033}h1{font-size:36px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccd4df;padding:10px;text-align:left}small,code,td{overflow-wrap:anywhere}@media print{body{margin:0}}</style><h1>RISVEX · Release evidence</h1><h2>${esc(s.decision.toUpperCase())}</h2><p>${esc(s.repository)}<br>Commit: ${esc(s.commit)}<br>Created: ${esc(s.createdAt)}<br>Policy: ${esc(s.policy.name)} (${esc(s.policy.id)})</p><h2>Why this verdict?</h2><ul>${s.reasons.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>${verdictCoverage(s)}<h2>Policy</h2><p>Block: ${esc(s.policy.blockAt)} or higher. Review: ${esc(s.policy.flagAt)} or higher. Missing evidence: ${esc(s.policy.missingEvidence)}. Required reports: ${esc(s.policy.requiredScanners.join(', '))}.</p><h2>Scanner imports</h2>${table(['Scanner','Outcome','Details','Imported (UTC)','Parsed JSON SHA-256'],s.imports.map(x=>[scannerLabel(x),...describeCoverage(x),x.created_at,x.report_digest||'No file']))}<h2>Findings</h2>${table(['Rule','Path','Severity','Review state'],s.findings.map(x=>[x.rule_id,x.file_path,x.severity,x.status]))}<h2>Limitations</h2><ul>${s.limitations.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><p>SHA-256 of the separately downloaded JSON bytes: <code>${esc(digest)}</code>. This is not a signature.</p></html>`;saveBlob('risvex-release-'+s.id+'.html',new Blob([html],{type:'text/html'}));};result.scrollIntoView({behavior:'smooth',block:'start'});}
  function saveBlob(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  $('#policy-form').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;try{const form=new FormData(e.target);await api('/api/account/release-policies','POST',{...Object.fromEntries(form),requiredScanners:form.getAll('requiredScanners')});await load();message('Policy version saved.');}catch(e){message(e.message,true);}finally{button.disabled=false;}};
  $('#release-form').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;try{const r=await api('/api/account/release-checks','POST',Object.fromEntries(new FormData(e.target)));show(r);await load();message('Release check saved.');}catch(e){message(e.message,true);}finally{button.disabled=false;}};

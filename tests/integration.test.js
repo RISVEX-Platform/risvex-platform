@@ -175,6 +175,44 @@ test('database-backed authentication, CSRF, expiry, token replay and tenant isol
  assert.equal((await a.call('/api/account/findings/import','POST',aliasInput)).body.duplicates,1);
  assert.ok(!(await a.call(matches)).body.groups.some(group=>group.commit===aliasInput.commit));
 
+ // Batch storage, history, new release decisions and existing snapshots must agree.
+ const batch={repository:releaseRepo,commit:'e'.repeat(40),reports:[
+   {scanner:'semgrep',report:{version:'1.90.1',results:[],errors:[]}},
+   {scanner:'gitleaks',scannerVersion:'8.30.1',status:'failed'},
+   {scanner:'trivy',report:{Results:[{Target:'package-lock.json',Secrets:[{Match:'PRIVATE_FIXTURE'}]}]}},
+   {scanner:'osv',report:{results:[]}}
+ ]};
+ const postBatch=body=>b.call('/api/account/findings/import','POST',body);
+ const savedPolicy=await b.call('/api/account/release-policies','POST',{...policyBody,requiredScanners:['semgrep','gitleaks']});
+ const checkBatch=async()=> (await b.call('/api/account/release-checks','POST',
+   {repository:batch.repository,commit:batch.commit,policyId:savedPolicy.body.id})).body.snapshot;
+ assert.equal((await b.call('/api/account/findings/import','POST',batch,{'X-CSRF-Token':'bad'})).status,403);
+ assert.equal((await postBatch({...batch,reports:[batch.reports[0],{scanner:'osv',report:{}}]})).status,400);
+ assert.equal((await b.call('/api/account/imports')).body.imports.length,0);
+ const receipt=await postBatch(batch);
+ assert.equal(receipt.status,200);
+ const history=(await b.call('/api/account/imports')).body.imports;
+ assert.equal(history.length,4);
+ assert.ok(history.every(r=>r.batch_id===receipt.body.batchId));
+ assert.ok(!JSON.stringify(history).includes('PRIVATE_FIXTURE'));
+ assert.ok(!(await a.call('/api/account/imports')).body.imports.some(r=>r.batch_id===receipt.body.batchId));
+ const incomplete=await checkBatch();
+ assert.equal(incomplete.decision,'flag');
+ assert.ok(incomplete.reasons.some(x=>x.includes('failed')));
+ assert.equal(incomplete.imports.find(r=>r.scanner==='semgrep').scanner_version,'1.90.1');
+ const failure=incomplete.imports.find(r=>r.scanner==='gitleaks');
+ assert.equal(failure.report_digest,null);
+ assert.equal(failure.finding_count,null);
+ assert.equal((await postBatch({...batch,reports:[{scanner:'gitleaks',report:[]}]})).status,200);
+ assert.equal((await checkBatch()).decision,'allow');
+ const first=(await b.call('/api/account/release-checks/'+incomplete.id)).body.snapshot;
+ assert.deepEqual(first,incomplete);
+ // Simulate an import retained from an older deployment, without its metadata.
+ const old=history.find(r=>r.scanner==='semgrep');
+ await query('DELETE FROM report_provenance WHERE import_id=? AND batch_id=?',[old.id,receipt.body.batchId]);
+ const legacy=await checkBatch();
+ assert.equal(legacy.decision,'flag');
+ assert.equal(legacy.imports.find(r=>r.scanner==='semgrep').outcome,'unknown');
  assert.equal((await a.call('/api/admin/overview')).status,403);
  await query('INSERT INTO admin_members(user_id) VALUES(?)',[ids[0]]);
  assert.equal((await a.call('/api/admin/overview')).status,200);

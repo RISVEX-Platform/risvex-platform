@@ -38,7 +38,7 @@ test('check publication limits disclosure and records allow as informational', a
 
 test('every release policy decision has a GitHub conclusion', async () => {
   const policy = {requiredScanners:['semgrep'], blockAt:'Critical', flagAt:'High', missingEvidence:'flag'};
-  const cleanReport = [{scanner:'semgrep', scanner_errors:0, ignored_count:0}];
+  const cleanReport = [{scanner:'semgrep', scanner_errors:0, ignored_count:0, outcome:"empty", finding_count:0}];
   for (const [findings, reports, expected] of [
     [[], cleanReport, 'neutral'],
     [[], [], 'action_required'],

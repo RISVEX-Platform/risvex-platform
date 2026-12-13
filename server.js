@@ -48,7 +48,7 @@ app.post('/api/integrations/github/webhook',express.raw({type:'application/json'
 const normalJSON=express.json({limit:'32kb',strict:true}),reportJSON=express.json({limit:'1mb',strict:true});
 app.use((req,res,next)=>(req.path==='/api/account/findings/import'?reportJSON:normalJSON)(req,res,next));
 app.get('/api/health',(_req,res)=>res.status(ready?200:503).json({
-  status:ready?'ok':'starting',version:'0.16.0',emailConfigured:mailReady(),
+  status:ready?'ok':'starting',version:'0.17.0',emailConfigured:mailReady(),
   ciReports:ready && Boolean(setting('github')?.installationId)
 }));
 app.use('/api',(_req,res,next)=>ready?next():res.status(503).json({error:'The account service is starting. Please try again shortly.'}));
