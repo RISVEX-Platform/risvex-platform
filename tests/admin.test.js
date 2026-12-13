@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {generateKeyPairSync,verify,createHmac} from 'node:crypto';
+import {seal,unseal} from '../lib/settings.js';import {validateSMTP} from '../lib/admin.js';import {validateGitHub,appJWT,signatureValid} from '../lib/github.js';
+test('settings encryption is authenticated, randomized and rejects tampering',()=>{process.env.SETTINGS_ENCRYPTION_KEY='isolated-unit-test-key-with-more-than-32-characters';const input={pass:'never-display-this',privateKey:'private'};const a=seal(input),b=seal(input);assert.notEqual(a,b);assert.ok(!a.includes(input.pass));assert.deepEqual(unseal(a),input);const modified=JSON.parse(a);modified.tag=Buffer.alloc(16).toString('base64');assert.throws(()=>unseal(JSON.stringify(modified)));delete process.env.SETTINGS_ENCRYPTION_KEY;});
+test('SMTP settings reject internal targets and preserve a masked password only on empty input',()=>{const c={host:'smtp.hostinger.com',port:465,user:'support@example.com',from:'support@example.com',pass:'mail-password'};assert.deepEqual(validateSMTP({...c,pass:''},c),c);for(const host of ['localhost','127.0.0.1','169.254.169.254','smtp.hostinger.com.evil.invalid'])assert.throws(()=>validateSMTP({...c,host}));assert.throws(()=>validateSMTP({...c,port:25}));});
+test('GitHub App validation and RS256 signing use a short-lived JWT',()=>{const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});const c=validateGitHub({appId:'123',installationId:'456',privateKey:privateKey.export({type:'pkcs8',format:'pem'}),webhookSecret:'a'.repeat(32)});const jwt=appJWT(c),[h,b,s]=jwt.split('.');assert.equal(JSON.parse(Buffer.from(h,'base64url')).alg,'RS256');const payload=JSON.parse(Buffer.from(b,'base64url'));assert.ok(payload.exp-payload.iat<=600);assert.ok(verify('RSA-SHA256',Buffer.from(h+'.'+b),publicKey,Buffer.from(s,'base64url')));assert.throws(()=>validateGitHub({...c,privateKey:'invalid'}));assert.throws(()=>validateGitHub({...c,appId:'../evil'}));});
+test('webhook signatures bind the original bytes',()=>{
+ const secret='s'.repeat(32),raw=Buffer.from('{"action":"opened"}');
+ const signature='sha256='+createHmac('sha256',secret).update(raw).digest('hex');
+ assert.ok(signatureValid(raw,signature,secret));
+ assert.ok(!signatureValid(Buffer.concat([raw,Buffer.from(' ')]),signature,secret));
+});

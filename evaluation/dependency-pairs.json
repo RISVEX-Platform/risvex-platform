@@ -1,0 +1,518 @@
+{
+  "kind": "fixture",
+  "observations": {
+    "trivy-npm": {
+      "scanner": "trivy",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "Results": [
+          {
+            "Type": "npm",
+            "Target": "package-lock.json",
+            "Vulnerabilities": [
+              {
+                "VulnerabilityID": "CVE-2099-12345",
+                "PkgName": "example-package",
+                "InstalledVersion": "1.0.0",
+                "Severity": "HIGH"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "osv-npm": {
+      "scanner": "osv",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "results": [
+          {
+            "source": {
+              "type": "lockfile",
+              "path": "package-lock.json"
+            },
+            "packages": [
+              {
+                "package": {
+                  "name": "example-package",
+                  "version": "1.0.0",
+                  "ecosystem": "npm"
+                },
+                "vulnerabilities": [
+                  {
+                    "id": "CVE-2099-12345"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "trivy-yarn": {
+      "scanner": "trivy",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "Results": [
+          {
+            "Type": "yarn",
+            "Target": "web/yarn.lock",
+            "Vulnerabilities": [
+              {
+                "VulnerabilityID": "CVE-2099-12345",
+                "PkgName": "example-package",
+                "InstalledVersion": "1.0.0",
+                "Severity": "HIGH"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "osv-yarn": {
+      "scanner": "osv",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "results": [
+          {
+            "source": {
+              "type": "lockfile",
+              "path": "web/yarn.lock"
+            },
+            "packages": [
+              {
+                "package": {
+                  "name": "example-package",
+                  "version": "1.0.0",
+                  "ecosystem": "npm"
+                },
+                "vulnerabilities": [
+                  {
+                    "id": "CVE-2099-12345"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "trivy-pnpm": {
+      "scanner": "trivy",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "Results": [
+          {
+            "Type": "pnpm",
+            "Target": "pnpm-lock.yaml",
+            "Vulnerabilities": [
+              {
+                "VulnerabilityID": "CVE-2099-12345",
+                "PkgName": "@example/widget",
+                "InstalledVersion": "1.0.0",
+                "Severity": "HIGH"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "osv-pnpm": {
+      "scanner": "osv",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "results": [
+          {
+            "source": {
+              "type": "lockfile",
+              "path": "pnpm-lock.yaml"
+            },
+            "packages": [
+              {
+                "package": {
+                  "name": "@example/widget",
+                  "version": "1.0.0",
+                  "ecosystem": "npm"
+                },
+                "vulnerabilities": [
+                  {
+                    "id": "CVE-2099-12345"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "trivy-shrinkwrap": {
+      "scanner": "trivy",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "Results": [
+          {
+            "Type": "npm",
+            "Target": "npm-shrinkwrap.json",
+            "Vulnerabilities": [
+              {
+                "VulnerabilityID": "CVE-2099-12345",
+                "PkgName": "example-package",
+                "InstalledVersion": "1.0.0",
+                "Severity": "HIGH"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "osv-shrinkwrap": {
+      "scanner": "osv",
+      "repository": "https://github.com/EXAMPLE/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "results": [
+          {
+            "source": {
+              "type": "lockfile",
+              "path": "npm-shrinkwrap.json"
+            },
+            "packages": [
+              {
+                "package": {
+                  "name": "example-package",
+                  "version": "1.0.0",
+                  "ecosystem": "npm"
+                },
+                "vulnerabilities": [
+                  {
+                    "id": "CVE-2099-12345"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "osv-alias": {
+      "scanner": "osv",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "results": [
+          {
+            "source": {
+              "type": "lockfile",
+              "path": "package-lock.json"
+            },
+            "packages": [
+              {
+                "package": {
+                  "name": "example-package",
+                  "version": "1.0.0",
+                  "ecosystem": "npm"
+                },
+                "vulnerabilities": [
+                  {
+                    "id": "GHSA-2222-3333-4444",
+                    "aliases": [
+                      "CVE-2099-12345"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "trivy-missing-source-type": {
+      "scanner": "trivy",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "Results": [
+          {
+            "Type": "",
+            "Target": "package-lock.json",
+            "Vulnerabilities": [
+              {
+                "VulnerabilityID": "CVE-2099-12345",
+                "PkgName": "example-package",
+                "InstalledVersion": "1.0.0",
+                "Severity": "HIGH"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "osv-other-version": {
+      "scanner": "osv",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "results": [
+          {
+            "source": {
+              "type": "lockfile",
+              "path": "package-lock.json"
+            },
+            "packages": [
+              {
+                "package": {
+                  "name": "example-package",
+                  "version": "1.1.0",
+                  "ecosystem": "npm"
+                },
+                "vulnerabilities": [
+                  {
+                    "id": "CVE-2099-12345"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "osv-other-package": {
+      "scanner": "osv",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "results": [
+          {
+            "source": {
+              "type": "lockfile",
+              "path": "package-lock.json"
+            },
+            "packages": [
+              {
+                "package": {
+                  "name": "other-package",
+                  "version": "1.0.0",
+                  "ecosystem": "npm"
+                },
+                "vulnerabilities": [
+                  {
+                    "id": "CVE-2099-12345"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "osv-other-lockfile": {
+      "scanner": "osv",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "results": [
+          {
+            "source": {
+              "type": "lockfile",
+              "path": "worker/package-lock.json"
+            },
+            "packages": [
+              {
+                "package": {
+                  "name": "example-package",
+                  "version": "1.0.0",
+                  "ecosystem": "npm"
+                },
+                "vulnerabilities": [
+                  {
+                    "id": "CVE-2099-12345"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "osv-other-commit": {
+      "scanner": "osv",
+      "repository": "https://github.com/example/demo",
+      "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "report": {
+        "results": [
+          {
+            "source": {
+              "type": "lockfile",
+              "path": "package-lock.json"
+            },
+            "packages": [
+              {
+                "package": {
+                  "name": "example-package",
+                  "version": "1.0.0",
+                  "ecosystem": "npm"
+                },
+                "vulnerabilities": [
+                  {
+                    "id": "CVE-2099-12345"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "osv-other-repository": {
+      "scanner": "osv",
+      "repository": "https://github.com/other/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "results": [
+          {
+            "source": {
+              "type": "lockfile",
+              "path": "package-lock.json"
+            },
+            "packages": [
+              {
+                "package": {
+                  "name": "example-package",
+                  "version": "1.0.0",
+                  "ecosystem": "npm"
+                },
+                "vulnerabilities": [
+                  {
+                    "id": "CVE-2099-12345"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "osv-other-advisory": {
+      "scanner": "osv",
+      "repository": "https://github.com/example/demo",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report": {
+        "results": [
+          {
+            "source": {
+              "type": "lockfile",
+              "path": "package-lock.json"
+            },
+            "packages": [
+              {
+                "package": {
+                  "name": "example-package",
+                  "version": "1.0.0",
+                  "ecosystem": "npm"
+                },
+                "vulnerabilities": [
+                  {
+                    "id": "CVE-2099-56789"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "pairs": [
+    {
+      "id": "npm",
+      "left": "trivy-npm",
+      "right": "osv-npm",
+      "same": true,
+      "rationale": "Identical installed dependency and advisory at the same revision."
+    },
+    {
+      "id": "yarn",
+      "left": "trivy-yarn",
+      "right": "osv-yarn",
+      "same": true,
+      "rationale": "Both reports refer to the same nested Yarn lockfile."
+    },
+    {
+      "id": "pnpm",
+      "left": "trivy-pnpm",
+      "right": "osv-pnpm",
+      "same": true,
+      "rationale": "Both reports identify the same scoped pnpm dependency."
+    },
+    {
+      "id": "shrinkwrap",
+      "left": "trivy-shrinkwrap",
+      "right": "osv-shrinkwrap",
+      "same": true,
+      "rationale": "GitHub repository casing differs for the same repository."
+    },
+    {
+      "id": "alias",
+      "left": "trivy-npm",
+      "right": "osv-alias",
+      "same": true,
+      "rationale": "The synthetic OSV record explicitly lists the Trivy advisory as an alias for the same package instance."
+    },
+    {
+      "id": "missing-source-type",
+      "left": "trivy-missing-source-type",
+      "right": "osv-npm",
+      "same": true,
+      "rationale": "The fixture describes the same npm package instance but the Trivy type is unspecified."
+    },
+    {
+      "id": "other-version",
+      "left": "trivy-npm",
+      "right": "osv-other-version",
+      "same": false,
+      "rationale": "Different installed versions."
+    },
+    {
+      "id": "other-package",
+      "left": "trivy-npm",
+      "right": "osv-other-package",
+      "same": false,
+      "rationale": "Different package names."
+    },
+    {
+      "id": "other-lockfile",
+      "left": "trivy-npm",
+      "right": "osv-other-lockfile",
+      "same": false,
+      "rationale": "Separate installations in different directories."
+    },
+    {
+      "id": "other-commit",
+      "left": "trivy-npm",
+      "right": "osv-other-commit",
+      "same": false,
+      "rationale": "Separate release revisions."
+    },
+    {
+      "id": "other-repository",
+      "left": "trivy-npm",
+      "right": "osv-other-repository",
+      "same": false,
+      "rationale": "Different repository owners."
+    },
+    {
+      "id": "other-advisory",
+      "left": "trivy-npm",
+      "right": "osv-other-advisory",
+      "same": false,
+      "rationale": "The fixture defines two unrelated advisories for the package."
+    }
+  ]
+}

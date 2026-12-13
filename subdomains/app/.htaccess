@@ -1,0 +1,20 @@
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule ^(?:index\.html|dashboard\.html|workspace/?|platform-preview/?)$ / [R=302,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
+<Files "dashboard.html">
+Require all denied
+</Files>
+<FilesMatch "(^\.|\.(zip|sql|log)$)">
+Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "no-referrer"
+Header always set X-Frame-Options "DENY"
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://risvex.io; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+Header always set Cache-Control "no-store, private"
+</IfModule>

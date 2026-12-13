@@ -1,0 +1,9 @@
+# Evaluating dependency matches
+
+Run `npm run evaluate:matches` in the project directory to score the included fixture. To score a separate set, run `node scripts/evaluate-matches.js /path/to/reviewed-pairs.json`. The command prints JSON and runs locally without database access or scanner execution.
+
+Each observation contains the same scanner, repository, commit and report fields accepted by the Findings import. Supply one finding per observation. Each pair names one Trivy and one OSV observation and has a unique ID and boolean `same` label. The sample includes rationales. For an empirical evaluation, have reviewers label the pairs independently of the matcher, record the original report provenance and any disagreements, and set `kind` to `reviewed`. Keep sensitive reports local. Labels concern the same installed dependency and advisory at one repository revision and lockfile path.
+
+Both methods process the same labelled pairs through the existing report normalizer. The production rule compares dependency identity digests across scanners. The baseline compares only advisory IDs after normalizing their case. The JSON includes confusion counts, precision, recall, F1 and the IDs of misclassified pairs for each method. A rate with a zero denominator is null. Scores describe the supplied pairs only. The runner does not discover candidate pairs or establish whether the labels are correct.
+
+The 12 synthetic pairs contain six matches and six nonmatches. The updated production rule finds all six matches with zero false matches on this fixture. A single explicit OSV CVE alias can match a Trivy record; a missing Trivy type is inferred only for recognized npm lockfile names. The baseline finds five matches but also groups five unrelated pairs. The project's target of at least 300 independently labelled real pairs remains open.

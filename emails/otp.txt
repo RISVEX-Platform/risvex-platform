@@ -1,0 +1,9 @@
+Verify your email
+
+Enter this one-time code in the RISVEX window where you started this request.
+
+Your code: 00000000
+
+Expires in 10 minutes · Single use
+Never share this code or your password.
+Support: support@risvex.io

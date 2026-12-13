@@ -1,0 +1,17 @@
+User-agent: *
+Content-Signal: search=yes, ai-train=no
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /github/callback/
+Disallow: /workspace
+Disallow: /platform-preview
+Disallow: /dashboard-preview
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /resend-verification
+Disallow: /verify-email
+
+Sitemap: https://risvex.io/sitemap.xml
